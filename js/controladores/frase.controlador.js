@@ -9,9 +9,10 @@ app.controller("FraseControlador", function ($scope, FraseServicio, TraduccionSe
     $scope.fraseSeleccionada = null;
 
     $scope.inicializar = () => {
-        FraseServicio.listar().then(data => {
-            $scope.frases = data.map(fraseJson => new Frase(fraseJson));
-        });
+        FraseServicio.listar().then(
+            data => {
+                $scope.frases = data.map(fraseJson => new Frase(fraseJson));
+            });
         IdiomaServicio.listar().then(data => {
             $scope.idiomas = data.map(idiomaJson => new Idioma(idiomaJson));
         });
@@ -51,6 +52,7 @@ app.controller("FraseControlador", function ($scope, FraseServicio, TraduccionSe
     $scope.seleccionarFrase = (frase) => {
         $scope.fraseSeleccionada = frase;
         $scope.cargarTraduccionesFrase(frase.id);
+        $scope.formTraduccion = {idFrase: frase.id, idIdioma: 0, textoTraduccion: ""};
     }
 
     /**********  Traducciones  **********/
@@ -62,7 +64,28 @@ app.controller("FraseControlador", function ($scope, FraseServicio, TraduccionSe
     }
 
     $scope.guardarTraduccion = () => {
+        TraduccionServicio.guardar($scope.formTraduccion).then(
+            () => {
+                $scope.cargarTraduccionesFrase($scope.fraseSeleccionada.id);
+                $scope.formTraduccion.textoTraduccion = "";
+            }
+        );
+    }
 
+    $scope.editarTraduccion = (traduccion) => {
+        $scope.formTraduccion = {
+            idFrase: traduccion.frase.id,
+            idIdioma: traduccion.idioma.id,
+            textoTraduccion: traduccion.texto
+        };
+    }
+
+    $scope.eliminarTraduccion = (idIdioma, idFrase) => {
+        TraduccionServicio.eliminar(idIdioma, idFrase).then(
+            () => {
+                $scope.cargarTraduccionesFrase($scope.fraseSeleccionada.id);
+            }
+        );
     }
 
     $scope.inicializar();
