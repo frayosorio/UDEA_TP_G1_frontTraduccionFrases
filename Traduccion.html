@@ -8,7 +8,21 @@
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
 
     <script src="js/app.js"></script>
-    <script src="js/app.controlador.js"></script>
+
+    <!-- Modelos -->
+    <script src="js/modelos/frase.js"></script>
+    <script src="js/modelos/traduccion.js"></script>
+    <script src="js/modelos/idioma.js"></script>
+
+    <!-- Servicios -->
+    <script src="js/servicios/frase.servicio.js"></script>
+    <script src="js/servicios/idioma.servicio.js"></script>
+    <script src="js/servicios/traduccion.servicio.js"></script>
+
+    <!-- Controlador -->
+    <script src="js/controladores/app.controlador.js"></script>
+    <script src="js/controladores/frase.controlador.js"></script>
+
     <title>Title</title>
 </head>
 <body ng-controller="TraduccionFrasesControlador">
@@ -39,8 +53,107 @@
             </ul>
         </nav>
         <main class="col-md-9 col-lg-10 p-4">
-            <div ng-if="vistaActual=='frases'">
-                Hola Muchachos de tecnicas de programaciuon, com estan, mucho gusto espero que esten bien
+            <div ng-if="vistaActual=='frases'" ng-controller="FraseControlador">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                    <h2>Gestión de Frases y sus Traducciones</h2>
+                </div>
+
+                <div class="row">
+                    <!-- CRUD de Frases-->
+                    <div class="col-lg-5 mb-4">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header bg-dark text-white">Edición de la Frase</div>
+                            <div class="card-body">
+                                <form ng-submit="guardarFrase()">
+                                    <div class="mb-3">
+                                        <label class="form-label">Texto de la Frase</label>
+                                        <textarea class="form-control" ng-model="formFrase.texto" rows="2"
+                                                  placeholder="Ingrese la frase en español que tendrá las respecticas traducciones..."
+                                                  required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">Guardar Frase</button>
+                                    <button type="button" class="btn btn-secondary w-100 mt-2" ng-if="formFrase.id"
+                                            ng-click="limpiarFrase()">Cancelar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="list-group shadow-sm">
+                            <button type="button" ng-repeat="frase in frases"
+                                    class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                                    ng-click="seleccionarFrase(frase)">
+                                {{ frase.texto }}
+                                <div>
+                            <span class="btn btn-sm btn-warning p-1 py-0 me-1 shadow-sm text-dark"
+                                  ng-click="editarFrase(frase)">
+                                <i class="bi bi-pencil"></i>
+                            </span>
+                                    <span class="btn btn-xs btn-danger p-1 py-0 me-1 shadow-sm text-white"
+                                          ng-click="eliminarFrase(frase.id)">
+                                <i class="bi bi-trash"></i>
+                            </span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- CRUD de Traducciones de la Frase Elegida-->
+                    <div class="col-lg-7">
+                        <div ng-if="!fraseSeleccionada" class="alert alert-info text-center">
+                            <i class="bi bi-arrow-left-circle me-2"></i> Selecciona una frase del listado para
+                            gestionar las traducciones correspondientes en diferentes idiomas.
+                        </div>
+                        <div ng-if="fraseSeleccionada" class="card shadow-sm">
+                            <div class="card-header bg-secondary text-white">
+                                Traducciones para: <strong
+                                    class="text-warning">"{{fraseSeleccionada.texto}}"</strong>
+                            </div>
+                            <div class="card-body">
+                                <form ng-submit="guardarTraduccion()"
+                                      class="bg-light p-3 rounded border mb-3">
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <select class="form-select" ng-model="formTraduccion.idIdioma"
+                                                    ng-options="idioma.id as idioma.nombre for idioma in idiomas"
+                                                    required>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control"
+                                                   ng-model="formTraduccion.textoTraduccion"
+                                                   placeholder="Texto traducido..." required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button type="submit" class="btn btn-success w-100">Guardar</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <table class="table table-sm table-bordered align-middle">
+                                <tr>
+                                    <th>Idioma</th>
+                                    <th>Traducción</th>
+                                    <th style="width: 15%" class="text-center">Acción</th>
+                                </tr>
+                                <tr ng-repeat="traduccion in traduccionesFrase">
+                                    <td>{{ traduccion.idioma.nombre }}</td>
+                                    <td>{{ traduccion.texto }}</td>
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-warning py-0 me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger py-0 me-1">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div ng-if="vistaActual=='idiomas'">
 
